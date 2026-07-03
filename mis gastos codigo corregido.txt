@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const ExpenseApp()); // MODIFICACIÓN: Se agregó const.
+}
+
+class ExpenseApp extends StatelessWidget {
+  const ExpenseApp({super.key}); // MODIFICACIÓN: Constructor const.
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: const ExpenseScreen(),
+    );
+  }
+}
+
+// MODIFICACIÓN:
+// Se cambió StatelessWidget por StatefulWidget
+// porque la lista de gastos cambia al agregar o eliminar elementos.
+
+class ExpenseScreen extends StatefulWidget {
+  const ExpenseScreen({super.key});
+
+  @override
+  State<ExpenseScreen> createState() => _ExpenseScreenState();
+}
+
+class _ExpenseScreenState extends State<ExpenseScreen> {
+  // MODIFICACIÓN:
+  // La lista ya no es final porque será modificada.
+
+  List<String> expenses = [
+    'Comida: Bs. 15.50',
+    'Transporte: Bs. 8.00',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("💸 Mis Gastos"),
+        backgroundColor: Colors.deepPurple,
+      ),
+
+      // MODIFICACIÓN:
+      // Se agregó Expanded para evitar el error
+      // "Vertical viewport was given unbounded height".
+
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              itemCount: expenses.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  margin: const EdgeInsets.all(8),
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.attach_money,
+                      color: Colors.green,
+                    ),
+
+                    title: Text(expenses[index]),
+
+                    // MODIFICACIÓN:
+                    // Ahora el botón elimina el gasto.
+
+                    trailing: IconButton(
+                      icon: const Icon(
+                        Icons.delete,
+                        color: Colors.red,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          expenses.removeAt(index);
+                        });
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.deepPurple,
+        child: const Icon(Icons.add),
+
+        onPressed: () {
+          final controller = TextEditingController();
+
+          showDialog(
+            context: context,
+            builder: (context) {
+              return AlertDialog(
+                title: const Text("Nuevo Gasto"),
+
+                content: TextField(
+                  controller: controller,
+                  decoration: const InputDecoration(
+                    labelText: "Ej: Café: Bs. 3.50",
+                  ),
+                ),
+
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text("Cancelar"),
+                  ),
+
+                  FilledButton(
+                    child: const Text("Agregar"),
+
+                    onPressed: () {
+                      // MODIFICACIÓN:
+                      // Evita agregar campos vacíos.
+
+                      if (controller.text.trim().isEmpty) {
+                        return;
+                      }
+
+                      // MODIFICACIÓN:
+                      // Se usa setState para actualizar la pantalla.
+
+                      setState(() {
+                        expenses.add(controller.text);
+                      });
+
+                      Navigator.pop(context);
+                    },
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
